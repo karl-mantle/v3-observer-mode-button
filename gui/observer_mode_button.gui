@@ -1,0 +1,127 @@
+### OBSERVER MODE BUTTON (mod: v3-observer-mode-button)
+# A standalone scripted widget (registered in gui/scripted_widgets/), so no vanilla file is overridden.
+# It sits just below the bottom-left corner of the vanilla top-right date panel
+# (the "TOP RIGHT STUFF" widget in timemanip.gui: 440 wide, anchored top right).
+# The button is the same size as the vanilla Vickypedia / music buttons (24x24). Behind it sits a
+# gold disc offset down and left, so only a thin crescent of gold shows at its bottom left.
+
+# Seconds to wait after loading into the game before fading in, and how long the fade takes.
+@observer_hud_fade_delay = 2.0
+@observer_hud_fade_duration = 1.0
+
+widget = {
+	name = "observer_mode_button"
+	parentanchor = top|right
+	# Button centre sits 422 from the screen's right edge and 54 from the top.
+	position = { -404 38 }
+	size = { 34 32 }
+	layer = "layer_ingame_hud"
+	# Hidden behind the pause menu and game over screen, like the date panel.
+	visible = "[And( Not( IsPauseMenuShown ), Not( IsGameOverScreenShown ))]"
+	using = default_fade_in_out
+
+	# IsInGame only turns on once per load, so this delayed fade only happens when
+	# entering a game, not every time the pause menu closes.
+	# A widget that is already visible when created never plays _show, so it starts
+	# transparent and the fade is also started on creation.
+	widget = {
+		size = { 100% 100% }
+		visible = "[IsInGame]"
+		alpha = 0
+
+		state = {
+			name = observer_fade_reset
+			trigger_on_create = yes
+			duration = 0
+			alpha = 0
+			next = observer_fade_in
+		}
+		state = {
+			name = _show
+			duration = 0
+			alpha = 0
+			next = observer_fade_in
+		}
+		state = {
+			name = observer_fade_in
+			delay = @observer_hud_fade_delay
+			duration = @observer_hud_fade_duration
+			alpha = 1
+			using = Animation_Curve_Default
+		}
+		state = {
+			name = _hide
+			duration = 0
+			alpha = 0
+		}
+
+		### GOLD RING (thin crescent on the bottom left)
+		# 1px bigger than the 24px button, shifted left and down,
+		# so about 2px of gold shows, at the bottom left.
+		icon = {
+			size = { 25 25 }
+			position = { 2 4 }
+			texture = "gfx/interface/main_hud/observer_mode_ring.dds"
+			alwaystransparent = yes
+			using = hud_shiny_effect
+		}
+
+		### GLOW WHILE OBSERVING
+		widget = {
+			size = { 34 34 }
+			position = { -1 -1 }
+			visible = "[GetMetaPlayer.IsObserver]"
+			alwaystransparent = yes
+
+			icon = {
+				using = rotate_glow_animation
+			}
+
+			state = {
+				name = _show
+				duration = 0.4
+				using = Animation_Curve_Default
+				alpha = 0.5
+			}
+			state = {
+				name = _hide
+				duration = 0.7
+				using = Animation_Curve_Default
+				alpha = 0
+			}
+		}
+
+		### BUTTON: STOP OBSERVING (back to playing)
+		observer_mode_round_button = {
+			visible = "[GetMetaPlayer.IsObserver]"
+			onclick = "[ExecuteConsoleCommand('observe')]"
+
+			blockoverride "button_selected" {
+				visible = yes
+			}
+		}
+
+		### BUTTON: START OBSERVING, then switch to the current country so you stay on it.
+		# Runs "observe" then "tag XXX"; the sequence stops if "observe" fails.
+		observer_mode_round_button = {
+			visible = "[Not(GetMetaPlayer.IsObserver)]"
+			onclick = "[ExecuteConsoleCommands(Concatenate('observe;tag ', GetMetaPlayer.GetPlayedOrObservedCountry.GetTagName))]"
+		}
+	}
+}
+
+types observer_mode_button_types {
+	# Same size as the vanilla Vickypedia / music player buttons (24x24)
+	type observer_mode_round_button = button_icon_round {
+		size = { 24 24 }
+		position = { 4 4 }
+		tooltip = "OBSERVER_MODE_BUTTON_TOOLTIP"
+
+		blockoverride "icon" {
+			texture = "gfx/interface/icons/generic_icons/observer_mode_icon.dds"
+		}
+		blockoverride "icon_size" {
+			size = { 70% 70% }
+		}
+	}
+}
