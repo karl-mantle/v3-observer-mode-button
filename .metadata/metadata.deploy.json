@@ -1,9 +1,10 @@
 {
   "name": "Observer Mode Button",
-  "id": "",
+  "id": "3856253657",
   "version": "1.0.0",
   "supported_game_version": "1.15.*",
   "short_description": "Adds a button next to the date to toggle observer mode.",
+  "picture": "thumbnail.png",
   "tags": [],
   "relationships": [],
   "game_custom_data": {
